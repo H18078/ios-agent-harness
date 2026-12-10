@@ -275,15 +275,15 @@ struct MCPEditor: View {
         NavigationStack {
             Form {
                 Section("服务器") {
-                    TextField("名称（用于工具命名空间）", text: name)
-                    TextField("https://example.com/mcp", text: url)
+                    TextField("名称（用于工具命名空间）", text: $name)
+                    TextField("https://example.com/mcp", text: $url)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.URL)
                 }
                 Section("认证头（可选）") {
-                    TextField("Header 名，例如 Authorization", text: headerKey)
-                    SecureField("Header 值", text: headerValue)
+                    TextField("Header 名，例如 Authorization", text: $headerKey)
+                    SecureField("Header 值", text: $headerValue)
                 }
             }
             .navigationTitle("添加 MCP")
