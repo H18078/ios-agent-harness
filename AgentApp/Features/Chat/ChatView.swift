@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 import PhotosUI
 import AgentCore
+import RuntimeKit
 #if canImport(UIKit)
 import UIKit
 #endif

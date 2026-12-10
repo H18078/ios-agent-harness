@@ -4,6 +4,7 @@ import AgentCore
 import LLMKit
 import RuntimeKit
 import ToolsKit
+import MCPKit
 #if canImport(UIKit)
 import UIKit
 #endif

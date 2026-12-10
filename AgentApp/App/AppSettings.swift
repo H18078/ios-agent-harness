@@ -4,6 +4,7 @@ import Security
 import AgentCore
 import LLMKit
 import RuntimeKit
+import MCPKit
 
 // MARK: - Keychain
 

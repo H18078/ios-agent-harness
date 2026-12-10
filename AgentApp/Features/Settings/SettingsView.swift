@@ -4,6 +4,7 @@ import Observation
 import AgentCore
 import LLMKit
 import RuntimeKit
+import MCPKit
 
 // MARK: - 设置
 
