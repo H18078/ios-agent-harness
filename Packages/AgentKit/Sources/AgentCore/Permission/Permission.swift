@@ -63,11 +63,11 @@ public enum ApprovalResolution: String, Sendable {
 public extension ToolUse {
     /// 用于规则匹配的稳定签名字符串
     var signature: String {
-        if let url = input["url"]?.stringValue { return "url:\(url)" }
-        if let path = input["path"]?.stringValue { return "path:\(path)" }
-        if let query = input["query"]?.stringValue { return "query:\(query)" }
-        if let name = input["name"]?.stringValue { return "name:\(name)" }
-        return "json:" + input.compactString
+        if let url = input["url"]?.stringValue { return url }
+        if let path = input["path"]?.stringValue { return path }
+        if let query = input["query"]?.stringValue { return query }
+        if let name = input["name"]?.stringValue { return name }
+        return input.compactString
     }
 
     var humanSummary: String {
