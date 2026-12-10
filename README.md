@@ -319,3 +319,19 @@ cd Packages/AgentKit && swift test
 - `xcode` / `simulator` / `ios` 必须填 runner 上真实存在的组合；runner 镜像升级后按 CI 报错里列出的清单改。
 - 入口文件里的 `uses:` 固定到 Release 提交，不引用 `@main`。
 - 需要绝对可靠的定时任务仍用快捷指令；CI 只负责编译、测试与证据。
+
+---
+
+## 页面截图
+
+全部来自 CI 的 [Screenshots 工作流](https://github.com/H18078/ios-agent-harness/actions/workflows/screenshots.yml)，在 iPhone 17 Pro / iOS 26.5 上用演示数据启动后逐页截取，不是设计稿。
+
+| Chat | Tasks |
+|---|---|
+| <img src="docs/screenshots/01-chat.png" width="300"> | <img src="docs/screenshots/02-tasks.png" width="300"> |
+| **Runs** | **Memory** |
+| <img src="docs/screenshots/03-runs.png" width="300"> | <img src="docs/screenshots/04-memory.png" width="300"> |
+
+<img src="docs/screenshots/05-settings.png" width="300">
+
+> 截图工作流手动触发，用 `-demo` 注入演示数据，用 `-page` 启动参数切换页面；不参与 Build & Test 的通过判定。
