@@ -82,6 +82,10 @@ final class AppModel {
         tasks = await taskStore.all()
     }
 
+    func refreshSessions() async {
+        sessions = await fileStore.listSessions()
+    }
+
     func refreshMemory() async {
         memories = await memoryStore.all()
     }
