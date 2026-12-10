@@ -67,6 +67,8 @@ public extension ToolUse {
         if let path = input["path"]?.stringValue { return path }
         if let query = input["query"]?.stringValue { return query }
         if let name = input["name"]?.stringValue { return name }
+        if let days = input["days_ahead"]?.intValue { return "查看未来 \(days) 天日程" }
+        if let text = input["text"]?.stringValue { return text }
         return input.compactString
     }
 

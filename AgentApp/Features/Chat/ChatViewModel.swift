@@ -49,6 +49,7 @@ final class ChatViewModel {
     }
 
     var title: String {
+        if !session.title.isEmpty, session.title != "新对话" { return session.title }
         if let first = messages.first(where: { $0.role == .user }), !first.plainText.isEmpty {
             return String(first.plainText.prefix(24))
         }

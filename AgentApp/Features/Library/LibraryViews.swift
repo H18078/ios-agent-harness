@@ -118,7 +118,7 @@ struct TaskBoardView: View {
     var body: some View {
         NavigationStack {
             List {
-                ForEach(AgentTaskRecord.Status.allCases, id: \.self) { status in
+                ForEach(displayOrder, id: \.self) { status in
                     let items = model.tasks.filter { $0.status == status }
                     if !items.isEmpty {
                         Section {
@@ -198,6 +198,10 @@ struct TaskBoardView: View {
                 .presentationDetents([.medium])
             }
         }
+    }
+
+    private var displayOrder: [AgentTaskRecord.Status] {
+        [.running, .ready, .pending, .blocked, .done, .failed]
     }
 
     private func toggle(_ task: AgentTaskRecord) {
