@@ -1,0 +1,17 @@
+# ios-ci-workflows 等级 1：Build & Test
+workdir: .
+project: AgentApp.xcodeproj
+scheme: AgentApp
+bundle_id: com.example.agentapp
+display_name: Agent
+sync_command: 'true'
+generate_command: xcodegen generate
+
+toolchain:
+  xcode: '27.2'
+  simulator: iPhone 18 Pro
+  ios: '27.2'
+
+build_test:
+  accessibility_audit: warn
+  commit_recorded_snapshots: false
