@@ -9,8 +9,8 @@ generate_command: xcodegen generate
 
 toolchain:
   xcode: '26.6.0'
-  simulator: iPhone 18 Pro
-  ios: '26.6'
+  simulator: iPhone 17 Pro
+  ios: '26.5'
 
 build_test:
   accessibility_audit: warn
