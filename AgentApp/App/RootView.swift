@@ -25,27 +25,48 @@ struct AgentHarnessApp: App {
     }
 }
 
+enum AppTab: Hashable {
+    case chat, tasks, runs, memory, settings
+}
+
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @State private var selection: AppTab = .chat
 
     var body: some View {
-        TabView {
+        TabView(selection: $selection) {
             SessionListView()
                 .tabItem { Label("Chat", systemImage: "bubble.left.and.text.bubble.right") }
+                .tag(AppTab.chat)
 
             TaskBoardView()
                 .tabItem { Label("Tasks", systemImage: "checklist") }
+                .tag(AppTab.tasks)
 
             RunsView()
                 .tabItem { Label("Runs", systemImage: "clock.arrow.circlepath") }
+                .tag(AppTab.runs)
 
             MemoryBrowserView()
                 .tabItem { Label("Memory", systemImage: "archivebox") }
+                .tag(AppTab.memory)
 
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "slider.horizontal.3") }
+                .tag(AppTab.settings)
         }
         .tint(.primary)
+        .onOpenURL { url in
+            guard url.scheme == "agentapp" else { return }
+            switch url.host {
+            case "chat": selection = .chat
+            case "tasks": selection = .tasks
+            case "runs": selection = .runs
+            case "memory": selection = .memory
+            case "settings": selection = .settings
+            default: break
+            }
+        }
         .task { await model.bootstrap() }
         .overlay(alignment: .top) {
             if let banner = model.bannerMessage {

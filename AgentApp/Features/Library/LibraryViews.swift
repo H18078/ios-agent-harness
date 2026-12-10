@@ -51,8 +51,20 @@ struct SessionListView: View {
                     }
                 }
             }
-            .task { await model.refreshSessions() }
+            .task {
+                await model.refreshSessions()
+                pushDemoSessionIfNeeded()
+            }
+            .onChange(of: model.demoSessionID) { _, _ in
+                pushDemoSessionIfNeeded()
+            }
         }
+    }
+
+    private func pushDemoSessionIfNeeded() {
+        guard path.isEmpty, let id = model.demoSessionID,
+              let session = model.sessions.first(where: { $0.id == id }) else { return }
+        path.append(session)
     }
 }
 

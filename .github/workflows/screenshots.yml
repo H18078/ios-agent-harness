@@ -1,0 +1,95 @@
+name: Screenshots
+
+# 手动触发：编译 App，跑到模拟器里，用 deep link 切换 tab，逐页截图。
+# 不参与 Build & Test 的通过/失败判定，只产出截图。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26.6.0'
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build app
+        run: |
+          set -euo pipefail
+          xcodebuild build \
+            -project AgentApp.xcodeproj \
+            -scheme AgentApp \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5" \
+            -derivedDataPath .build \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Boot simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          UDID=$(python3 - <<'PY'
+          import json, subprocess
+          data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
+          for runtime, devices in data["devices"].items():
+              if "iOS-26-5" not in runtime:
+                  continue
+              for device in devices:
+                  if device["name"] == "iPhone 17 Pro":
+                      print(device["udid"])
+                      raise SystemExit(0)
+          raise SystemExit("iPhone 17 Pro (iOS 26.5) not found")
+          PY
+          )
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+
+      - name: Install and launch with demo data
+        run: |
+          set -euo pipefail
+          UDID="${{ steps.sim.outputs.udid }}"
+          APP=".build/Build/Products/Debug-iphonesimulator/AgentApp.app"
+          test -d "$APP"
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" com.example.agentapp -demo
+          sleep 4
+
+      - name: Capture every page
+        run: |
+          set -euo pipefail
+          UDID="${{ steps.sim.outputs.udid }}"
+          mkdir -p screenshots
+          capture() {
+            xcrun simctl io "$UDID" screenshot "screenshots/$1.png"
+          }
+          capture 01-chat
+          index=1
+          for tab in tasks runs memory settings; do
+            index=$((index + 1))
+            xcrun simctl openurl "$UDID" "agentapp://$tab"
+            sleep 2
+            capture "$(printf '%02d' "$index")-$tab"
+          done
+          ls -lh screenshots
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-screenshots
+          path: screenshots
+          retention-days: 14

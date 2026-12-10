@@ -20,6 +20,7 @@ final class AppModel {
     private(set) var skills: [Skill] = []
     private(set) var schedules: [ScheduleRecord] = []
     private(set) var isReady = false
+    private(set) var demoSessionID: UUID?
     var bannerMessage: String?
 
     let fileStore: FileStore
@@ -75,6 +76,14 @@ final class AppModel {
             return await self.runBackgroundMaintenance()
         }
         #endif
+
+        if DemoData.isEnabled {
+            demoSessionID = await DemoData.seedIfNeeded(model: self)
+            sessions = await fileStore.listSessions()
+            await refreshTaskBoard()
+            await refreshMemory()
+            await refreshSchedules()
+        }
         isReady = true
     }
 
