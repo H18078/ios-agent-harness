@@ -305,7 +305,7 @@ cd Packages/AgentKit && swift test
 
 | 文件 | 作用 |
 |---|---|
-| `.ios-ci.yml` | 工程路径、scheme、Bundle ID、Xcode 27.2 / iPhone 18 Pro / iOS 27.2 |
+| `.ios-ci.yml` | 工程路径、scheme、Bundle ID、Xcode 26.6.0 / iPhone 17 Pro / iOS 26.5（跟随 runner 镜像） |
 | `.github/workflows/build-test.yml` | 引用中央工作流 `v1.1.0`（固定提交 `df71d60`），push / PR 自动跑 |
 | `AgentAppTests/` | App 测试 target：JSON、权限、压缩配对、任务原子认领、SSE、沙盒路径 |
 | `AGENTS.md` | 给 AI 的硬规则：CI 是唯一测试入口、新功能必须带测试 |
@@ -314,5 +314,6 @@ cd Packages/AgentKit && swift test
 
 - 本地不跑 Xcode；改完 push，读 Actions → **Build & Test** 的测试报告再修。
 - 目前只有一条线，每次都跑 scheme 的全部测试；等 UI 测试让一次运行超过 10 分钟，再拆快线 / 慢线。
+- `xcode` / `simulator` / `ios` 必须填 runner 上真实存在的组合；runner 镜像升级后按 CI 报错里列出的清单改。
 - 入口文件里的 `uses:` 固定到 Release 提交，不引用 `@main`。
 - 需要绝对可靠的定时任务仍用快捷指令；CI 只负责编译、测试与证据。
