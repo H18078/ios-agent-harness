@@ -78,8 +78,9 @@ final class AppModel {
         #endif
 
         if DemoData.isEnabled {
-            demoSessionID = await DemoData.seedIfNeeded(model: self)
+            let demoID = await DemoData.seedIfNeeded(model: self)
             sessions = await fileStore.listSessions()
+            demoSessionID = demoID
             await refreshTaskBoard()
             await refreshMemory()
             await refreshSchedules()

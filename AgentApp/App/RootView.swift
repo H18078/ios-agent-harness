@@ -56,6 +56,10 @@ struct RootView: View {
                 .tag(AppTab.settings)
         }
         .tint(.primary)
+        .task {
+            applyLaunchArguments()
+            await model.bootstrap()
+        }
         .onOpenURL { url in
             guard url.scheme == "agentapp" else { return }
             switch url.host {
@@ -67,7 +71,6 @@ struct RootView: View {
             default: break
             }
         }
-        .task { await model.bootstrap() }
         .overlay(alignment: .top) {
             if let banner = model.bannerMessage {
                 Text(banner)
@@ -81,5 +84,19 @@ struct RootView: View {
             }
         }
         .animation(.snappy, value: model.bannerMessage)
+    }
+
+    /// `-page tasks` 只用于截图/自动化；正常启动走默认的 Chat。
+    private func applyLaunchArguments() {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-page"),
+              arguments.indices.contains(index + 1) else { return }
+        switch arguments[index + 1] {
+        case "tasks": selection = .tasks
+        case "runs": selection = .runs
+        case "memory": selection = .memory
+        case "settings": selection = .settings
+        default: selection = .chat
+        }
     }
 }
