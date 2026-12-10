@@ -310,6 +310,8 @@ cd Packages/AgentKit && swift test
 | `AgentAppTests/` | App 测试 target：JSON、权限、压缩配对、任务原子认领、SSE、沙盒路径 |
 | `AGENTS.md` | 给 AI 的硬规则：CI 是唯一测试入口、新功能必须带测试 |
 
+最近一次运行（2026-12-10）：**[Build & Test 通过](https://github.com/H18078/ios-agent-harness/actions/runs/48585568221)** · 7 个测试全部通过 · iPhone 17 Pro (iOS 26.5) · 已上传启动截图与 ui-tree。
+
 规则：
 
 - 本地不跑 Xcode；改完 push，读 Actions → **Build & Test** 的测试报告再修。
