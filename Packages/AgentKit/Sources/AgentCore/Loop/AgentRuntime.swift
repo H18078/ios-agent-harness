@@ -21,6 +21,8 @@ public actor AgentRuntime {
         public var subagentFactory: (@Sendable (SubagentSpec) -> AgentRuntime)?
         /// 每轮动态追加的上下文（例如最新记忆、任务板）
         public var dynamicContext: @Sendable () async -> String
+        /// 所有文件工具被限制在这个目录内
+        public var workspaceRoot: URL
 
         public init(provider: any LLMProvider,
                     config: AgentConfig,
@@ -31,6 +33,9 @@ public actor AgentRuntime {
                     contextEngine: ContextEngine,
                     journal: RunJournaling? = nil,
                     subagentFactory: (@Sendable (SubagentSpec) -> AgentRuntime)? = nil,
+                    workspaceRoot: URL = FileManager.default.urls(for: .documentDirectory,
+                                                                  in: .userDomainMask)[0]
+                                        .appendingPathComponent("Workspace"),
                     dynamicContext: @escaping @Sendable () async -> String = { "" }) {
             self.provider = provider
             self.config = config
@@ -41,6 +46,7 @@ public actor AgentRuntime {
             self.contextEngine = contextEngine
             self.journal = journal
             self.subagentFactory = subagentFactory
+            self.workspaceRoot = workspaceRoot
             self.dynamicContext = dynamicContext
         }
     }
@@ -53,7 +59,7 @@ public actor AgentRuntime {
 
     // MARK: - 对外接口
 
-    public func run(_ input: RunInput) -> AsyncThrowingStream<AgentEvent, Error> {
+    public nonisolated func run(_ input: RunInput) -> AsyncThrowingStream<AgentEvent, Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
                 await self.executeRun(input) { event in continuation.yield(event) }
